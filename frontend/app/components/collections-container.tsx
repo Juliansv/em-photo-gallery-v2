@@ -1,17 +1,16 @@
-import { getCollections } from "@/lib/strapi-helpers";
-import CollectionSection from "./collection-section";
-import { Collection } from "@/lib/types";
 import { Suspense } from "react";
-import ScrollRestorer from "./scroll-restorer";
+import { getCollections } from "@/lib/strapi-helpers";
+import { CollectionSection } from "./collection-section";
+import { ScrollRestorer } from "./scroll-restorer";
 
-const CollectionsContainer = async () => {
-	const collections: Collection[] = await getCollections();
+export async function CollectionsContainer(): Promise<React.ReactElement> {
+	const collections = await getCollections();
 
 	return (
 		<>
-			{collections.map((collection: Collection, i: number) => (
+			{collections.map((collection, i) => (
 				<CollectionSection
-					key={i}
+					key={collection.id}
 					collection={collection}
 					collectionIndex={i}
 				/>
@@ -21,6 +20,4 @@ const CollectionsContainer = async () => {
 			</Suspense>
 		</>
 	);
-};
-
-export default CollectionsContainer;
+}
