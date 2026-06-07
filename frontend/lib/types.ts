@@ -1,12 +1,22 @@
-export interface CollectionImage {
-	id: number;
-	documentId: string;
-	url: string;
-}
+import { z } from "zod";
+import {
+	CollectionImageSchema,
+	CollectionListItemSchema,
+	HomeSchema,
+} from "./schemas";
 
-export interface Collection {
-	id: number;
-	title: string;
+export type CollectionImage = z.infer<typeof CollectionImageSchema> & {
+	blurDataURL?: string;
+};
+
+export type CollectionListItem = z.infer<typeof CollectionListItemSchema> & {
 	coverImage: CollectionImage;
-	collectionPhotos: CollectionImage[];
+};
+
+export type Home = z.infer<typeof HomeSchema>;
+
+export interface CollectionView {
+	photos: CollectionImage[];
+	backgroundColor: string;
+	titleColor: string;
 }
