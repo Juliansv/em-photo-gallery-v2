@@ -27,9 +27,12 @@ export default {
    * so legacy entries get clean URLs without manual re-saving. Idempotent.
    */
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    // Backfill against the *published* version, since that is what the public
+    // REST API serves. For each live entry missing a slug, set it on the draft
+    // and republish so the change reaches the API.
     const collections = await strapi.documents('api::collection.collection').findMany({
       fields: ['title', 'slug'],
-      status: 'draft',
+      status: 'published',
     });
 
     for (const collection of collections) {
@@ -39,6 +42,9 @@ export default {
       await strapi.documents('api::collection.collection').update({
         documentId: collection.documentId,
         data: { slug },
+      });
+      await strapi.documents('api::collection.collection').publish({
+        documentId: collection.documentId,
       });
       strapi.log.info(`Backfilled slug "${slug}" for collection "${collection.title}"`);
     }
