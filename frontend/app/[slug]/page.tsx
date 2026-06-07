@@ -1,7 +1,6 @@
-import { getCollection } from "@/lib/strapi-helpers";
-import { CollectionImage } from "@/lib/types";
-import CollectionGallery from "./components/collection-gallery";
-
+import { notFound } from "next/navigation";
+import { getCollectionView } from "@/lib/strapi-helpers";
+import { CollectionGallery } from "./components/collection-gallery";
 
 const CollectionPage = async ({
 	params,
@@ -9,13 +8,17 @@ const CollectionPage = async ({
 	params: Promise<{ slug: string }>;
 }) => {
 	const { slug } = await params;
+	const view = await getCollectionView(slug);
 
-	const photos: CollectionImage[] = await getCollection(slug);
-
+	if (!view) notFound();
 
 	return (
-
-        <CollectionGallery photos={photos} title={slug} />
+		<CollectionGallery
+			photos={view.photos}
+			title={slug}
+			backgroundColor={view.backgroundColor}
+			titleColor={view.titleColor}
+		/>
 	);
 };
 
