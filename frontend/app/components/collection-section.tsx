@@ -1,51 +1,27 @@
 "use client";
 
-import {
-	useInView,
-	useAnimate,
-	useScroll,
-	useTransform,
-	motion,
-} from "framer-motion";
+import { useInView, useAnimate, useScroll, useTransform, motion } from "framer-motion";
 import Image from "next/image";
-import { Collection } from "@/lib/types";
 import { useEffect, useRef } from "react";
 import { Link } from "next-view-transitions";
-import useStore from "@/lib/store";
+import type { CollectionListItem } from "@/lib/types";
 
 interface CollectionSectionProps {
-	collection: Collection;
+	collection: CollectionListItem;
 	collectionIndex: number;
 }
 
-const CollectionSection = ({
+export function CollectionSection({
 	collection,
 	collectionIndex,
-}: CollectionSectionProps) => {
+}: CollectionSectionProps): React.ReactElement {
 	const sectionRef = useRef(null);
 	const isInView = useInView(sectionRef, { amount: "all", once: true });
-	const updateStoreWhenInView = useInView(sectionRef, { amount: "all" });
 
 	const ref = useRef(null);
 	const { scrollYProgress } = useScroll({ target: ref });
 	const y = useTransform(scrollYProgress, [0, 1], [-300, 350]);
 
-	// Set the title, title color, and background color in the store
-
-	const { setTitleColor, setBackgroundColor } = useStore();
-
-	useEffect(() => {
-		const titleElement = document.getElementById(`${collection.title}-id`);
-		if (titleElement) {
-			setTitleColor(getComputedStyle(titleElement).color);
-			setBackgroundColor(getComputedStyle(document.body).backgroundColor);
-		}
-		console.log("background color body: ", useStore.getState().backgroundColor);
-
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [updateStoreWhenInView]);
-
-	// Animate the image and title when they are in view
 	const [ImageScope, animateImage] = useAnimate();
 	const [titleScope, animateTitle] = useAnimate();
 
@@ -67,8 +43,7 @@ const CollectionSection = ({
 	return (
 		<section
 			ref={sectionRef}
-			key={collection.id}
-			className={`h-svh snap-start flex p-4 relative perspective-normal`}
+			className="h-svh snap-start flex p-4 relative perspective-normal"
 		>
 			<div className="w-1/2 relative h-full">
 				<div className="relative h-full">
@@ -76,7 +51,7 @@ const CollectionSection = ({
 						style={{ y }}
 						className="absolute top-[45%] left-[35%] text-4xl uppercase opacity-0"
 						ref={titleScope}
-						id={`${collection.title}-id`}
+						id={`${collection.slug}-id`}
 					>
 						<span>{collection.title}</span>
 					</motion.h3>
@@ -84,12 +59,8 @@ const CollectionSection = ({
 			</div>
 			<div className="flex w-1/2">
 				<div className="m-auto" ref={ref}>
-					<Link href={`/${collection.title}`} prefetch={true}>
-						<motion.div
-							ref={ImageScope}
-							initial={{ y: 100 }}
-							className="opacity-0"
-						>
+					<Link href={`/${collection.slug}`} prefetch={true}>
+						<motion.div ref={ImageScope} initial={{ y: 100 }} className="opacity-0">
 							<Image
 								priority={collectionIndex === 0}
 								src={collection.coverImage.url}
@@ -97,6 +68,8 @@ const CollectionSection = ({
 								width={500}
 								height={500}
 								className="h-auto w-auto"
+								placeholder={collection.coverImage.blurDataURL ? "blur" : "empty"}
+								blurDataURL={collection.coverImage.blurDataURL}
 							/>
 						</motion.div>
 					</Link>
@@ -104,6 +77,4 @@ const CollectionSection = ({
 			</div>
 		</section>
 	);
-};
-
-export default CollectionSection;
+}

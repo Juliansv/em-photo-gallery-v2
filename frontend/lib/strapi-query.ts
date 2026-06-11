@@ -1,10 +1,20 @@
-const { STRAPI_TOKEN, STRAPI_HOST } = process.env;
+import { getEnv } from "./env";
 
-export function query(url: string) {
-	return fetch(`${STRAPI_HOST}/api/${url}`, {
+export async function query(url: string): Promise<unknown> {
+	const { STRAPI_HOST, STRAPI_TOKEN } = getEnv();
+	const res = await fetch(`${STRAPI_HOST}/api/${url}`, {
 		headers: {
 			Authorization: `Bearer ${STRAPI_TOKEN}`,
 		},
-		cache: "force-cache",
-	}).then((res) => res.json());
+		next: { tags: ["strapi"] },
+	});
+
+	if (!res.ok) {
+		const body = await res.text();
+		throw new Error(
+			`Strapi request failed (${res.status}) for "${url}": ${body}`
+		);
+	}
+
+	return res.json();
 }

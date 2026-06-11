@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import {useScrollRestorer} from 'next-scroll-restorer';
-const ScrollRestorer = () => {
-    useScrollRestorer()
-    return <></>
+import { useScrollRestorer } from "next-scroll-restorer";
+
+export function ScrollRestorer(): null {
+	useScrollRestorer();
+	return null;
 }
-export default ScrollRestorer
